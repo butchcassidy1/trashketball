@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trashketball board</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="css/board.css">
+<style>html,body,#b{height:100%;margin:0}#fs{position:fixed;right:16px;top:90px;font:600 18px Barlow,sans-serif;padding:12px 18px;border:0;border-radius:8px;background:#10264f;color:#fff;cursor:pointer}:fullscreen #fs{display:none}</style></head>
+<body><div id="b"></div><button id="fs">Fill the screen</button>
+<script src="js/trivia.js"></script><script src="js/game.js"></script><script src="js/board.js"></script>
+<script>
+{
+  const el = document.getElementById('b'), fs = document.getElementById('fs');
+  let ch = null; try { ch = new BroadcastChannel('trashketball'); } catch (e) {}
+  const show = m => { if (m && m.tb === 'view') TBBoard.render(el, m.view); };
+  const hello = t => { const m = { tb: t }; if (ch) ch.postMessage(m); if (window.opener) try { window.opener.postMessage(m, '*'); } catch (e) {} };
+  if (ch) ch.onmessage = e => show(e.data);
+  addEventListener('message', e => { if (e.source === window.opener) show(e.data); });
+  TBBoard.render(el, null); hello('hello'); setInterval(() => hello('alive'), 2000); setInterval(() => TBBoard.tick(el), 200);
+  addEventListener('resize', () => TBBoard.relayout(el)); document.fonts.ready.then(() => TBBoard.relayout(el));
+  addEventListener('pagehide', () => hello('bye'));
+  fs.onclick = () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+}
+</script></body></html>
